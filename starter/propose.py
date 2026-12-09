@@ -1,3 +1,5 @@
+import json
+import shutil
 from pathlib import Path
 
 # Cho sẵn trong harness/proposals.py: schema Proposal, bộ đọc JSON nghiêm ngặt và
@@ -19,7 +21,28 @@ def build_reflection_prompt(clusters: list[dict], config_dir: Path, max_cards: i
 
     Xem docs/GUIDE.md § CP3, docs/CONTRACTS.md § Proposer.
     """
-    raise NotImplementedError("TODO T3: build_reflection_prompt")
+    if any(not isinstance(c, dict) or c.get("split") != "dev" for c in clusters):
+        raise ValueError("Chỉ được đưa cụm split=dev vào proposer")
+    limit = max(0, min(3, max_cards))
+    keep = ("suite", "passed", "attempt", "failed_tags")
+    cards = []
+    for cluster in clusters[:limit]:
+        events = [{k: item["event"][k] for k in keep if k in item["event"]}
+                  for item in cluster.get("evidence", [])]
+        cards.append({"key": cluster["key"], "count": len(cluster.get("task_ids", [])), "events": events})
+    config_dir = Path(config_dir)
+    config = {}
+    for path in sorted(config_dir.rglob("*")):
+        rel = path.relative_to(config_dir).as_posix()
+        if path.is_file() and (rel == "system_prompt.md" or rel == "memory.jsonl"
+                               or (rel.startswith("skills/") and rel.endswith(".md") and rel.count("/") == 1)):
+            config[rel] = path.read_text(encoding="utf-8")
+    system = ("You improve a Python bugfix agent. From the dev failure cards and the current "
+              "configuration, propose exactly ONE change as a single JSON object with the fields "
+              "change_type, target_file, content, target_cluster, hypothesis, predicted_delta_pp, "
+              "predicted_token_change_pct. Use only the evidence given.")
+    user = json.dumps({"split": "dev", "cards": cards, "config": config}, ensure_ascii=False, sort_keys=True)
+    return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 
 def make_candidate(proposal: Proposal, base_dir: Path, out_dir: Path) -> Path:
@@ -36,4 +59,29 @@ def make_candidate(proposal: Proposal, base_dir: Path, out_dir: Path) -> Path:
 
     Xem docs/GUIDE.md § CP3, docs/CONTRACTS.md § Proposer.
     """
-    raise NotImplementedError("TODO T3: make_candidate")
+    base_dir, out_dir = Path(base_dir), Path(out_dir)
+    if out_dir.exists():
+        raise ValueError("Thư mục ứng viên đã tồn tại")
+    target = out_dir / proposal.target_file
+    try:
+        shutil.copytree(base_dir, out_dir)
+        before = target.read_text(encoding="utf-8") if target.exists() else ""
+        if proposal.change_type == "edit_prompt":
+            after = proposal.content
+        elif proposal.change_type == "add_skill":
+            if target.exists():
+                raise ValueError("Skill đã tồn tại")
+            after = proposal.content
+        elif proposal.change_type == "add_memory":
+            after = before + ("" if not before or before.endswith("\n") else "\n") + proposal.content.strip() + "\n"
+        else:
+            raise ValueError("change_type không hợp lệ")
+        if after == before:
+            raise ValueError("Thay đổi rỗng")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(after, encoding="utf-8", newline="\n")
+        write_candidate_record(out_dir, proposal, before, after)
+    except Exception:
+        shutil.rmtree(out_dir, ignore_errors=True)
+        raise
+    return out_dir
