@@ -1,0 +1,61 @@
+{
+  "best_idx": 0,
+  "candidate_val_scores": [
+    1.0,
+    1.0
+  ],
+  "core_ledger_calls_val": 82,
+  "core_ledger_cost_usd": "0.0072648",
+  "decision": "REJECT",
+  "diff": "--- a/system_prompt.md\n+++ b/system_prompt.md\n@@ -7,3 +7,10 @@\n Use Decimal and ROUND_HALF_UP for money. Normalize names with NFC and casefold.\n Keep explicit None distinct from a missing key when combining settings.\n Check that the repair addresses the cause in the report and preserves its other stated expectations.\n+\n+Specifically, ensure that:\n+- For deduplication tasks, maintain encounter order and handle edge cases like empty inputs and specific sentinel values.\n+- For configuration merging, properly handle None values based on preserve_none flag and ignore reserved keys.\n+- For moving averages, correctly handle window size constraints and edge cases such as empty inputs, zero/negative windows, and windows larger than input.\n+- All functions preserve their exact signatures and do not alter the public API.\n+- The repair fixes the root cause of the reported issue while maintaining backward compatibility.\n",
+  "dspy": "3.5.0",
+  "eval_mode": "live",
+  "eval_model": "qwen/qwen3-coder-30b-a3b-instruct",
+  "exit_code": 1,
+  "gate_stats": {
+    "b": 7,
+    "base_tokens_per_task": 484.2,
+    "c": 5,
+    "c_protected": 1,
+    "cand_tokens_per_task": 589.225,
+    "ci_pp": [
+      -7.5,
+      20.0
+    ],
+    "critical": 0,
+    "delta_pp": 5.0,
+    "n": 40,
+    "n00": 8,
+    "n11": 20,
+    "p_value": 0.7744140625,
+    "token_increase_pct": 21.690417182982237
+  },
+  "guard": {
+    "ok": true,
+    "reason_codes": []
+  },
+  "lm_calls_logged": 44,
+  "lock_hash": "e8acca551c5fe7e84155ae51164c506b865014c9657929aadb60a5c87fe65dfb",
+  "max_metric_calls": 36,
+  "metric_calls_counted": 52,
+  "metric_calls_gepa": 40,
+  "model": "qwen/qwen3-coder-30b-a3b-instruct",
+  "note": "GEPA không tìm được bản hơn v0 trên 8 bài dev (v0 đã đạt 1.0 với qwen live); bản được chấp nhận hòa điểm được đưa qua cùng guard, lock, gate và bị REJECT. Metric_calls_counted đếm mọi lần gọi hàm metric, metric_calls_gepa là con số GEPA tự đếm.",
+  "optimized_prompt_file": "s3_prompt.md",
+  "picked_idx": 1,
+  "picked_reason": "GEPA không tìm được bản hơn v0 (hòa 1.0); lấy ứng viên được chấp nhận có điểm val cao nhất khác v0",
+  "prereg": "PREREG.json của core (token 15 %)",
+  "reasons": [
+    "Tăng ròng b - c = 2 thấp hơn ngưỡng min_net_gain = 4",
+    "Số bài bị làm hỏng c = 5 vượt ngưỡng max_broken = 2",
+    "Số bài protected bị hỏng = 1 vượt ngưỡng max_protected_broken = 0",
+    "Token tăng 21.69 % vượt ngưỡng max_token_increase_pct = 15 %"
+  ],
+  "split": "dev",
+  "train_tasks": 12,
+  "val_pass": {
+    "v0": 25,
+    "v1": 27
+  },
+  "val_tasks": 8
+}
