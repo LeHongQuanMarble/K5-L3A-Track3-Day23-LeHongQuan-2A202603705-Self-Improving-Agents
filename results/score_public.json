@@ -38,11 +38,11 @@
       "expected": 10,
       "id": "R4.paired_run",
       "max_points": 10,
-      "measured": 0,
-      "points": 0,
-      "reason": "Tiêu chí công khai chưa đạt",
+      "measured": 10,
+      "points": 10,
+      "reason": "Đạt kiểm tra công khai",
       "rubric_row": "R4",
-      "status": "fail"
+      "status": "pass"
     },
     {
       "evidence": "results/lock.json",
@@ -100,9 +100,9 @@
       "status": "pass"
     }
   ],
-  "commit": "fbb75e10716de19ea966851e7fa6aa6b8780b3f2",
+  "commit": "341f2a4cde473839d9c9d85c2630b9adb346a913",
   "d_max": 85,
-  "d_points": 75,
+  "d_points": 85,
   "lab": "t3d23",
   "llm_mode": "mock",
   "mode": "public",
