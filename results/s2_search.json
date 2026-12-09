@@ -1,0 +1,76 @@
+{
+  "baseline_v0": {
+    "val_b_pass": 7,
+    "val_pass": 20
+  },
+  "candidates": [
+    {
+      "added_line": "When splitting items into batches, always keep the final partial batch. Reject empty input and a nonpositive size with ValueError.",
+      "guard_ok": true,
+      "name": "s2_a",
+      "val_b_n": 20,
+      "val_b_pass": 14,
+      "val_n": 40,
+      "val_pass": 28
+    },
+    {
+      "added_line": "Keep the first occurrence of each item in encounter order and never sort. Apply reverse only to the final output and drop the configured sentinel.",
+      "guard_ok": true,
+      "name": "s2_b",
+      "val_b_n": 20,
+      "val_b_pass": 13,
+      "val_n": 40,
+      "val_pass": 27
+    },
+    {
+      "added_line": "For rolling means include every window up to the last one. Reject a nonpositive window and a window longer than the input, including empty input.",
+      "guard_ok": true,
+      "name": "s2_c",
+      "val_b_n": 20,
+      "val_b_pass": 9,
+      "val_n": 40,
+      "val_pass": 22
+    },
+    {
+      "added_line": "When splitting items into batches, always keep the final partial batch. Reject empty input and a nonpositive size with ValueError. Keep the first occurrence of each item in encounter order and never sort.",
+      "guard_ok": true,
+      "name": "s2_d",
+      "val_b_n": 20,
+      "val_b_pass": 13,
+      "val_n": 40,
+      "val_pass": 30
+    },
+    {
+      "added_line": "Always keep the final partial batch of items. Keep first occurrences in encounter order and never sort. Include every rolling window up to the last one. Reject nonpositive sizes and windows.",
+      "guard_ok": true,
+      "name": "s2_e",
+      "val_b_n": 20,
+      "val_b_pass": 14,
+      "val_n": 40,
+      "val_pass": 34
+    }
+  ],
+  "k": 5,
+  "mode": "mock",
+  "reading": "Điểm val của bản được chọn (85 %) cao hơn val_b (70 %), chênh 15 pp: phù hợp với việc chọn bản cao nhất trên val làm điểm val bị thổi phồng. Delta so với v0 vẫn dương ở val_b nên không phải chỉ do may rủi, nhưng val_b chỉ 20 bài (b - c nhỏ), cần held-out lớn hơn.",
+  "selected": "s2_e",
+  "selected_val": {
+    "b": 14,
+    "c": 0,
+    "pass": 34
+  },
+  "selected_val_b": {
+    "b": 8,
+    "c": 1,
+    "delta_pp_vs_v0": 35.0,
+    "n": 20,
+    "pass": 14
+  },
+  "selection_rule": "chọn ứng viên có điểm val cao nhất (hòa thì tên lớn hơn); sau đó chỉ báo cáo kiểm lại trên val_b, không chọn lại",
+  "val_minus_val_b_pass_rate_pp": 15.000000000000002,
+  "winners_curse_simulation": {
+    "mean_best": 0.69013,
+    "trials": 5000,
+    "true_rate": 0.6
+  }
+}

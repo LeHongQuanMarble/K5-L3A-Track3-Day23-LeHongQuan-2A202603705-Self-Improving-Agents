@@ -1,0 +1,51 @@
+{
+  "condition": {
+    "cache": "xóa .cache/ trước mỗi lượt",
+    "config": "candidates/v1 (ứng viên đã khóa)",
+    "mode": "mock",
+    "model": "qwen/qwen3-coder-30b-a3b-instruct",
+    "rounds": 3,
+    "run_ids": [
+      "stretch-val-11d3e32d667549b2b59150410bd7a080",
+      "stretch-val-4da8729d9aaa47a99fb5f0e2d2dd586d",
+      "stretch-val-9fc184e5c5dd442183a8e353bf6549f2"
+    ],
+    "seed": 2311,
+    "split": "val"
+  },
+  "drift_alert_weeks": [
+    3,
+    4
+  ],
+  "drift_series": [
+    {
+      "alert": false,
+      "rate": 0.94,
+      "week": 1
+    },
+    {
+      "alert": false,
+      "rate": 0.91,
+      "week": 2
+    },
+    {
+      "alert": true,
+      "rate": 0.84,
+      "week": 3
+    },
+    {
+      "alert": true,
+      "rate": 0.79,
+      "week": 4
+    }
+  ],
+  "flipping_tasks": [],
+  "note": "Mock tất định nên pass@3 = pass^3. Chênh lệch chỉ xuất hiện ở live.",
+  "pass_all_3": 0.7,
+  "pass_at_3": 0.7,
+  "passed_per_round": [
+    28,
+    28,
+    28
+  ]
+}
