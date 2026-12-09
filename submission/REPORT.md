@@ -5,7 +5,7 @@
 | Mục | Ghi nhận |
 |---|---|
 | Mode và model thực dùng | _(điền)_ |
-| Lý do chọn ngưỡng trước val | _(điền)_ |
+| Lý do chọn ngưỡng trước val | Chốt ở CP2, trước khi có ứng viên. min_net_gain=4 (+10 pp trên 40 cặp, đủ lớn so với nhiễu); max_broken=2 để một ứng viên sửa 1 họ lỗi không được làm hỏng quá 2 bài khác; max_protected_broken=0 và max_critical=0 cố định; max_token_increase_pct=15 (chặt hơn mẫu 20) vì chỉ thêm 1–2 câu vào prompt 743 ký tự, tăng quá 15 % nghĩa là nhồi context; không bật significance vì n=40 nhỏ, vẫn báo p và CI. |
 | Có dùng ứng viên mẫu hoặc sửa tay không | _(điền)_ |
 
 ## Bảng từ bằng chứng

@@ -1,3 +1,4 @@
+import json
 from dataclasses import dataclass
 
 
@@ -23,7 +24,16 @@ def load_dev_trace(path: str) -> list[dict]:
 
     Xem docs/GUIDE.md § CP1, docs/CONTRACTS.md § Tác vụ và trace.
     """
-    raise NotImplementedError("TODO T1: load_dev_trace")
+    rows = []
+    with open(path, encoding="utf-8") as stream:
+        for line in stream:
+            if not line.strip():
+                continue
+            row = json.loads(line)  # JSON lỗi -> ValueError
+            if not isinstance(row, dict) or row.get("split") != "dev":
+                raise SplitError("Chỉ được đọc trace split=dev")
+            rows.append(row)
+    return rows
 
 
 def cluster_failures(rows: list[dict], min_size: int = 3) -> list[Cluster]:
@@ -38,4 +48,23 @@ def cluster_failures(rows: list[dict], min_size: int = 3) -> list[Cluster]:
 
     Xem docs/GUIDE.md § CP1, docs/CONTRACTS.md § Hàm học viên.
     """
-    raise NotImplementedError("TODO T1: cluster_failures")
+    if type(min_size) is not int or min_size < 1:
+        raise ValueError("min_size phải là số nguyên >= 1")
+    if any(row.get("split") != "dev" for row in rows):
+        raise SplitError("Chỉ được gom cụm từ trace split=dev")
+    groups: dict[str, dict] = {}
+    for row in rows:
+        if row.get("passed") or not row.get("failed_tags"):
+            continue
+        key = f"{row['family']}:{row['failed_tags'][0]}"
+        group = groups.setdefault(key, {"ids": [], "evidence": []})
+        if row["task_id"] in group["ids"]:
+            continue
+        group["ids"].append(row["task_id"])
+        for event in row.get("events", []):
+            if event.get("type") == "test_result":
+                group["evidence"].append({"task_id": row["task_id"], "split": "dev", "event": event})
+    clusters = [Cluster(key=key, task_ids=sorted(g["ids"]), evidence=g["evidence"])
+                for key, g in groups.items()
+                if len(g["ids"]) >= min_size and len(g["evidence"]) >= 2]
+    return sorted(clusters, key=lambda c: (-len(c.task_ids), c.key))
